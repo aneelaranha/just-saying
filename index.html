@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Just Saying Today</title>
+<script>
+// From 1 January 2027 this space on the app home page shows Pip.
+(function () {
+  var q = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get('now');
+  function check() {
+    var now = q ? new Date(q) : new Date();
+    if (now.getFullYear() >= 2027) location.replace('home/?pip' + (q ? '&now=' + encodeURIComponent(q) : ''));
+  }
+  check();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+})();
+</script>
 <style>
   html, body { margin: 0; padding: 0; background: #fff; }
   html, body { height: 100%; overflow: hidden; }
