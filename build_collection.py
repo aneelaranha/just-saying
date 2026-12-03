@@ -25,6 +25,12 @@ def month_num(word):
             return i + 1
     return None
 
+def rank(path):
+    """When a date has two files, the finished post (.jpg, full month name) beats
+    the plain artwork it was made from (e.g. "December 3.JPG" over "Dec 3.png")."""
+    stem, ext = os.path.splitext(os.path.basename(path))
+    return (ext.lower() in (".jpg", ".jpeg"), stem.split()[0].lower() in MONTHS, path)
+
 def find_images(year):
     root = os.path.join(HOME, "🌅 Gallery", f"Just Saying {year}")
     found = {}
@@ -43,7 +49,9 @@ def find_images(year):
                 if not m or not month_num(m.group(1)):
                     continue
                 key = f"{year}-{month_num(m.group(1)):02d}-{int(m.group(2)):02d}"
-            found[key] = os.path.join(dirpath, f)
+            path = os.path.join(dirpath, f)
+            if key not in found or rank(path) > rank(found[key]):
+                found[key] = path
     return found
 
 def make(src, dst, size, quality):
