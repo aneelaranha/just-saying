@@ -39,6 +39,8 @@ cd "$REPO" || exit 1
 
 # Image collection: publish each day's square Just Saying image on its day.
 python3 -I "$REPO/build_collection.py" || { echo "ERROR building the image collection"; errors=$((errors + 1)); }
+# Pip's Good Morning images for the 2027 home block (nothing to add before 31 Dec 2026).
+python3 -I "$REPO/build_pip.py" --out "$REPO/home" || { echo "ERROR publishing Pip"; errors=$((errors + 1)); }
 latest=$(ls videos/*.mp4 | tail -1 | sed -E 's#videos/(.*)\.mp4#\1#')
 today=$(date +%F)
 if [[ "$latest" < "$today" ]]; then echo "MISSING: no reel for $today yet (app is showing $latest)"; fi
