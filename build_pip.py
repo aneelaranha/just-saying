@@ -11,12 +11,15 @@ Usage: python3 -I build_pip.py [--out DIR] [--today YYYY-MM-DD]
 import argparse, datetime as dt, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(os.path.expanduser("~"), "🌅 Gallery", "Good Morning")
+# The Mac first, then the LaCie drive (the folder there is " Gallery", with a space).
+SOURCES = [os.path.join(os.path.expanduser("~"), "🌅 Gallery", "Good Morning"),
+           "/Volumes/LaCieData/ Gallery/Good Morning"]
+SRC = next((d for d in SOURCES if os.path.isdir(d)), None)
 START = dt.date(2027, 1, 1)
 
 def sources():
     found = {}
-    for f in os.listdir(SRC):
+    for f in os.listdir(SRC) if SRC else []:
         m = re.match(r"^day-(\d+)-.*\.png$", f)
         if m:
             n = int(m.group(1))
@@ -39,6 +42,10 @@ def main():
         if date > today + dt.timedelta(1):
             break
         if n not in found:
+            # Keep a day already published if its source is not reachable.
+            if os.path.exists(os.path.join(img, f"{date}.jpg")):
+                live.append(date.isoformat())
+                continue
             missing.append(n)
             continue
         src, dst = os.path.join(SRC, found[n]), os.path.join(img, f"{date}.jpg")

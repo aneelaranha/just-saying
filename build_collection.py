@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prepares the Just Saying image collection for the app.
 
-Reads the daily images from ~/🌅 Gallery/Just Saying <year>/, makes a web copy
+Reads the daily images from Just Saying <year>/ (Mac Gallery or LaCie), makes a web copy
 (1024px) and a thumbnail (540px) of every image dated today or earlier, and
 writes collection/images.json (newest first). Images dated after today are left
 out until their day. Safe to run any number of times.
@@ -12,6 +12,9 @@ import datetime, json, os, re, subprocess, sys
 REPO = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(REPO, "collection")
 HOME = os.path.expanduser("~")
+# Where the daily images live: the Mac first, then the LaCie drive (the space
+# before "Gallery" is part of the folder's name there).
+GALLERIES = [os.path.join(HOME, "🌅 Gallery"), "/Volumes/LaCieData/ Gallery"]
 MONTHS = ["january", "february", "march", "april", "may", "june", "july",
           "august", "september", "october", "november", "december"]
 # One-off images that don't follow the "<Month> <Day>" naming: file name -> id
@@ -32,7 +35,13 @@ def rank(path):
     return (ext.lower() in (".jpg", ".jpeg"), stem.split()[0].lower() in MONTHS, path)
 
 def find_images(year):
-    root = os.path.join(HOME, "🌅 Gallery", f"Just Saying {year}")
+    found = {}
+    # LaCie first, so a copy on the Mac wins over it.
+    for gallery in reversed(GALLERIES):
+        found.update(find_in(os.path.join(gallery, f"Just Saying {year}"), year))
+    return found
+
+def find_in(root, year):
     found = {}
     for dirpath, dirnames, files in os.walk(root):
         dirnames[:] = [d for d in dirnames if d.lower() not in ("psd", "videos", "animations", "audio", "facebook")]
@@ -81,12 +90,15 @@ def main():
                 listed.append(key)
             except subprocess.CalledProcessError:
                 print(f"ERROR converting {src}")
-    # Keep anything already published from earlier years too.
+    # Never drop what is already published, even if its source has been moved
+    # or the drive is unplugged.
     for f in os.listdir(os.path.join(OUT, "img")):
         k = f[:-4]
-        if f.endswith(".jpg") and k not in listed and k[:10] <= today and k[:4] not in years:
+        if f.endswith(".jpg") and k not in listed and k[:10] <= today:
             listed.append(k)
     listed = sorted(set(listed), reverse=True)
+    if today[:4] in years and today not in listed:
+        print(f"MISSING: no image for {today} (is the LaCie drive connected?)")
     with open(os.path.join(OUT, "images.json"), "w") as fh:
         json.dump(listed, fh, separators=(",", ":"))
     for k in added:
