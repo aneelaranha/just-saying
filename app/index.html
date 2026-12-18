@@ -38,20 +38,12 @@ a.btn:hover{color:#EBBE8E;border-color:#EBBE8E}
 <script>
 var IOS="https://apps.apple.com/app/id6479319931",
     PLAY="https://play.google.com/store/apps/details?id=com.goodbarber.aneelaranha";
-function storeFor(ua,touch){
-  if(/android/i.test(ua))return PLAY;
-  if(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&touch>1))return IOS;
-  return null;
-}
 var q=new URLSearchParams(location.search);
 if(q.has("invite")){
   var b=document.getElementById("invite");
   b.href="https://wa.me/?text="+encodeURIComponent("Read the whole Bible with me in 2027. Scripture in Action starts 1 January. Get the app: "+location.origin+location.pathname);
   b.hidden=false;
 }
-// phones see only their own store button; no automatic redirect, so the website choice stays visible
-var s=storeFor(navigator.userAgent,navigator.maxTouchPoints);
-if(s)document.getElementById(s===IOS?"play":"ios").hidden=true;
 </script>
 </body>
 </html>
